@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InterviewIQ — Live Interview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="interview-page">
+
+  <!-- Permission Screen -->
+  <div id="permScreen" class="overlay-screen">
+    <div class="perm-card">
+      <div class="perm-icon">🎥</div>
+      <h2>Ready to Begin?</h2>
+      <p>InterviewIQ needs access to your <strong>camera</strong> and <strong>microphone</strong> to analyze your performance.</p>
+      <ul class="perm-list">
+        <li>✅ Camera for eye contact & facial analysis</li>
+        <li>✅ Microphone for speech transcription</li>
+        <li>🔒 All data stays on your device</li>
+      </ul>
+      <button id="grantPermBtn" class="btn-primary">Grant Access & Start</button>
+      <a href="/" class="btn-ghost">Go Back</a>
+    </div>
+  </div>
+
+  <!-- Main Interview UI -->
+  <div id="interviewUI" class="hidden">
+    <div class="interview-layout">
+
+      <!-- Left: Video Panel -->
+      <div class="video-panel">
+        <div class="video-wrapper">
+          <video id="webcamFeed" autoplay muted playsinline></video>
+          <div class="video-overlay">
+            <div class="rec-dot"></div>
+            <span>LIVE</span>
+          </div>
+          <!-- Real-time metrics overlay -->
+          <div class="live-metrics">
+            <div class="lm-item">
+              <span class="lm-label">👁 Eye</span>
+              <span id="liveEye" class="lm-val">—</span>
+            </div>
+            <div class="lm-item">
+              <span class="lm-label">😊 Mood</span>
+              <span id="liveMood" class="lm-val">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Navigation -->
+        <div class="q-progress">
+          <div class="q-prog-label">
+            <span>Question <span id="qCurrent">1</span> of <span id="qTotal">7</span></span>
+          </div>
+          <div class="q-prog-bar">
+            <div id="qProgFill" class="q-prog-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Question + Controls -->
+      <div class="question-panel">
+
+        <div class="qp-header">
+          <div class="nav-brand small">Interview<span>IQ</span></div>
+          <div id="timerDisplay" class="timer-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span id="timerVal">02:00</span>
+          </div>
+        </div>
+
+        <div class="question-box" id="questionBox">
+          <div class="q-number" id="qNumberLabel">Q1</div>
+          <p class="q-text" id="questionText">Loading question...</p>
+        </div>
+
+        <!-- Transcript live display -->
+        <div class="transcript-box">
+          <div class="tb-label">📝 Live Transcript</div>
+          <div id="transcriptDisplay" class="transcript-content">Your spoken words will appear here as you talk...</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-row">
+          <button id="startRecordBtn" class="btn-record">
+            <span class="rec-icon">●</span> Start Recording
+          </button>
+          <button id="stopRecordBtn" class="btn-stop hidden">
+            <span>⏹</span> Stop & Next
+          </button>
+          <button id="skipBtn" class="btn-ghost-sm">Skip Question</button>
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing Screen -->
+  <div id="processingScreen" class="overlay-screen hidden">
+    <div class="proc-card">
+      <div class="proc-animation">
+        <div class="proc-ring"></div>
+        <div class="proc-brain">🧠</div>
+      </div>
+      <h2>Analyzing Your Interview</h2>
+      <div class="proc-steps">
+        <div class="ps" id="ps1">📹 Processing video metrics...</div>
+        <div class="ps" id="ps2">🎙 Analyzing speech patterns...</div>
+        <div class="ps" id="ps3">🧠 Running NLP analysis...</div>
+        <div class="ps" id="ps4">📊 Calculating final scores...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Pass questions from Flask to JS
+    const QUESTIONS = {{ questions | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

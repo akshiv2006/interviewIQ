@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InterviewIQ — Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="report-page">
+  <div class="bg-orbs report-orbs"><div class="orb orb-1"></div><div class="orb orb-3"></div></div>
+
+  <nav class="navbar">
+    <div class="nav-brand">Interview<span>IQ</span></div>
+    <div class="nav-links">
+      {% if hr_view is defined and hr_view %}
+        <a href="{{ url_for('hr_dashboard') }}" class="btn-ghost-sm">← HR Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn-ghost-sm">← Dashboard</a>
+      {% endif %}
+      <a href="{{ url_for('download_report', report_id=report.report_id) }}" class="btn-nav">⬇ Download PDF</a>
+    </div>
+  </nav>
+
+  <div class="report-container">
+
+    <!-- Header -->
+    <div class="report-header">
+      <div class="report-title-area">
+        <div class="section-label">Performance Report</div>
+        <h1>Interview Evaluation</h1>
+        <p class="report-date">{{ user.username }} · {{ report.interview_date[:16] }}</p>
+        {% if report.no_response_count and report.no_response_count > 0 %}
+        <div class="no-resp-banner">
+          ⚠️ {{ report.no_response_count }} question(s) had no response detected.
+        </div>
+        {% endif %}
+      </div>
+      <!-- Overall ring -->
+      <div class="overall-score-card">
+        <div class="score-ring-wrapper">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+            <circle id="scoreRingFill" cx="60" cy="60" r="50" fill="none" stroke="#22d3ee" stroke-width="10"
+              stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+              transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="ring-score">
+            <span id="overallScoreDisplay">{{ "%.0f"|format(report.overall_score) }}</span><small>%</small>
+          </div>
+        </div>
+        <div class="overall-label">Overall Score</div>
+        <div class="overall-grade" id="overallGrade">
+          {% if report.overall_score >= 80 %}Excellent ✨
+          {% elif report.overall_score >= 65 %}Good 👍
+          {% elif report.overall_score >= 50 %}Average 📈
+          {% else %}Needs Work 💪{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Score cards -->
+    <div class="score-cards-grid">
+      {% set cards = [
+        ('👁️','Eye Contact', report.eye_contact_score),
+        ('💪','Confidence',  report.confidence_score),
+        ('🎤','Speech Clarity', report.speech_score),
+        ('🧠','Answer Quality', report.answer_quality),
+        ('😊','Facial Expression', report.facial_score),
+      ] %}
+      {% for icon, label, val in cards %}
+      <div class="score-card">
+        <div class="sc-icon">{{ icon }}</div>
+        <div class="sc-label">{{ label }}</div>
+        <div class="sc-value" style="color:{{ '#10b981' if val >= 70 else '#f59e0b' if val >= 50 else '#ef4444' }}">{{ "%.0f"|format(val) }}%</div>
+        <div class="sc-bar-track">
+          <div class="sc-bar-fill" style="width:{{ val }}%;background:{{ 'linear-gradient(90deg,#10b981,#059669)' if val >= 70 else 'linear-gradient(90deg,#f59e0b,#d97706)' if val >= 50 else 'linear-gradient(90deg,#ef4444,#b91c1c)' }}"></div>
+        </div>
+        <span class="sc-badge {{ 'badge-good' if val >= 70 else 'badge-warn' if val >= 50 else 'badge-bad' }}">
+          {{ 'Good' if val >= 70 else 'Average' if val >= 50 else 'Needs Work' }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Performance Radar</h3>
+        <canvas id="radarChart" width="300" height="300"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Score Breakdown</h3>
+        <canvas id="barChart" width="400" height="300"></canvas>
+      </div>
+    </div>
+
+    <!-- Details + Tips -->
+    <div class="details-row">
+      <div class="detail-card">
+        <h3>📊 Detailed Metrics</h3>
+        <div class="detail-table">
+          <div class="dt-row"><span>Sentiment</span><span>{{ "%.0f"|format(report.sentiment) }}%</span></div>
+          <div class="dt-row"><span>Keyword Relevance</span><span>{{ "%.0f"|format(report.keyword_relevance) }}%</span></div>
+          <div class="dt-row"><span>Filler Words</span><span class="{{ 'warn-text' if report.filler_words > 10 else '' }}">{{ report.filler_words }}</span></div>
+          <div class="dt-row"><span>No-Response Questions</span><span class="{{ 'warn-text' if report.no_response_count > 0 else '' }}">{{ report.no_response_count }}</span></div>
+        </div>
+      </div>
+      <div class="feedback-card">
+        <h3>💡 Feedback & Tips</h3>
+        {% for t in tips %}
+        <div class="tip-item good"><span class="tip-icon">✅</span><span>{{ t }}</span></div>
+        {% endfor %}
+        {% for t in improvements %}
+        <div class="tip-item improve"><span class="tip-icon">💡</span><span>{{ t }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Question-by-question with expected answer comparison -->
+    <div class="transcripts-card">
+      <h3>📝 Question Analysis — Expected vs Candidate Answer</h3>
+      {% for qr in questions %}
+      <div class="qa-block {{ 'no-resp-block' if qr.no_response else '' }}">
+        <div class="qa-header">
+          <span class="qa-qnum">Q{{ qr.question_idx + 1 }}</span>
+          <span class="qa-question">{{ qr.question_text }}</span>
+          <span class="rel-score {{ 'good' if qr.relevance_score >= 60 else 'warn' if qr.relevance_score >= 30 else 'bad' }}">
+            Relevance: {{ "%.0f"|format(qr.relevance_score) }}%
+          </span>
+        </div>
+
+        <div class="qa-body">
+          <!-- Expected keywords -->
+          <div class="qa-expected">
+            <div class="qa-col-label">🎯 Expected Key Points</div>
+            <div class="keyword-list">
+              {% set kw_map = {0:["background","education","skills","experience","career"],
+                               1:["strength","leadership","communication","problem","team"],
+                               2:["contribute","value","unique","skills","passionate"],
+                               3:["challenge","solution","learned","overcame","result"],
+                               4:["goals","grow","career","leadership","future"],
+                               5:["motivate","passion","purpose","achieve","growth"],
+                               6:["calm","prioritise","deadline","plan","focus"]} %}
+              {% for kw in kw_map.get(qr.question_idx, []) %}
+              {% set matched = kw in qr.response_text.lower() %}
+              <span class="kw {{ 'kw-match' if matched else 'kw-miss' }}">{{ kw }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Candidate response -->
+          <div class="qa-candidate">
+            <div class="qa-col-label">🗣 Candidate Response</div>
+            {% if qr.no_response %}
+            <div class="no-resp-msg">⚠️ Candidate did not provide a response for this question.</div>
+            {% else %}
+            <p class="qa-text">{{ qr.response_text }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- CTA -->
+    <div class="report-cta">
+      <a href="{{ url_for('download_report', report_id=report.report_id) }}" class="btn-primary">⬇ Download PDF Report</a>
+      {% if not (hr_view is defined and hr_view) %}
+      <a href="{{ url_for('interview') }}" class="btn-outline">🔄 Retake Interview</a>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <script>
+    // Animate ring
+    const overall = {{ report.overall_score }};
+    const ring = document.getElementById('scoreRingFill');
+    if (ring) {
+      setTimeout(() => {
+        ring.style.transition = 'stroke-dashoffset 1.5s ease';
+        ring.style.strokeDashoffset = 314 - (314 * overall / 100);
+      }, 300);
+    }
+
+    // Charts
+    Chart.defaults.color = 'rgba(255,255,255,0.6)';
+    const vals = [{{ report.eye_contact_score }}, {{ report.confidence_score }},
+                  {{ report.speech_score }}, {{ report.answer_quality }}, {{ report.facial_score }}];
+    const labels = ['Eye Contact','Confidence','Speech','Answer','Facial'];
+
+    new Chart(document.getElementById('radarChart'), {
+      type:'radar',
+      data:{ labels, datasets:[{ label:'Score', data:vals,
+        borderColor:'#22d3ee', backgroundColor:'rgba(34,211,238,0.12)',
+        borderWidth:2, pointBackgroundColor:'#22d3ee', pointRadius:4 }] },
+      options:{ responsive:true,
+        scales:{ r:{ min:0, max:100, ticks:{stepSize:20,backdropColor:'transparent',color:'rgba(255,255,255,0.3)'},
+          grid:{color:'rgba(255,255,255,0.07)'}, angleLines:{color:'rgba(255,255,255,0.07)'},
+          pointLabels:{color:'rgba(255,255,255,0.6)',font:{size:11}} } },
+        plugins:{legend:{display:false}} }
+    });
+
+    new Chart(document.getElementById('barChart'), {
+      type:'bar',
+      data:{ labels, datasets:[{ data:vals,
+        backgroundColor: vals.map(v=> v>=70?'rgba(16,185,129,0.7)':v>=50?'rgba(245,158,11,0.7)':'rgba(239,68,68,0.7)'),
+        borderRadius:8 }] },
+      options:{ responsive:true,
+        scales:{ y:{min:0,max:100,grid:{color:'rgba(255,255,255,0.05)'},ticks:{stepSize:20}},
+                 x:{grid:{display:false}} },
+        plugins:{legend:{display:false}} }
+    });
+  </script>
+</body>
+</html>

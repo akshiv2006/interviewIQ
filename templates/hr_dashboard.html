@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InterviewIQ — HR Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-page">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-3"></div></div>
+
+  <nav class="navbar">
+    <div class="nav-brand">Interview<span>IQ</span> <span class="hr-badge">HR</span></div>
+    <div class="nav-links">
+      <span class="nav-user">👤 {{ session.username }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-ghost-sm">Logout</a>
+    </div>
+  </nav>
+
+  <div class="dash-container">
+    <div class="welcome-strip">
+      <div>
+        <div class="section-label">HR Panel</div>
+        <h1>Candidate Overview</h1>
+        <p>Review all interview submissions and download reports.</p>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    {% if reports %}
+    {% set avg = (reports | map(attribute='overall_score') | list | sum / reports|length) %}
+    {% set top = reports | max(attribute='overall_score') %}
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">{{ reports|length }}</div><div class="stat-label">Total Interviews</div></div>
+      <div class="stat-card"><div class="stat-num">{{ "%.0f"|format(avg) }}%</div><div class="stat-label">Avg. Score</div></div>
+      <div class="stat-card"><div class="stat-num">{{ reports | selectattr('overall_score', 'ge', 70) | list | length }}</div><div class="stat-label">High Performers (≥70%)</div></div>
+      <div class="stat-card"><div class="stat-num">{{ top.username }}</div><div class="stat-label">Top Candidate</div></div>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-card" style="margin-bottom:28px">
+      <h3>Score Distribution — All Candidates</h3>
+      <canvas id="hrChart" height="80"></canvas>
+    </div>
+    {% endif %}
+
+    <!-- Candidates table -->
+    <div class="section-label mt-20">All Candidates</div>
+    {% if reports %}
+    <div class="reports-table-wrap">
+      <table class="reports-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Candidate</th>
+            <th>Email</th>
+            <th>Date</th>
+            <th>Eye Contact</th>
+            <th>Confidence</th>
+            <th>Speech</th>
+            <th>Answer</th>
+            <th>Overall</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reports %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ r.username }}</strong></td>
+            <td>{{ r.email }}</td>
+            <td>{{ r.interview_date[:16] }}</td>
+            <td><span class="score-pill {{ 'good' if r.eye_contact_score >= 70 else 'warn' if r.eye_contact_score >= 50 else 'bad' }}">{{ "%.0f"|format(r.eye_contact_score) }}%</span></td>
+            <td><span class="score-pill {{ 'good' if r.confidence_score >= 70 else 'warn' if r.confidence_score >= 50 else 'bad' }}">{{ "%.0f"|format(r.confidence_score) }}%</span></td>
+            <td><span class="score-pill {{ 'good' if r.speech_score >= 70 else 'warn' if r.speech_score >= 50 else 'bad' }}">{{ "%.0f"|format(r.speech_score) }}%</span></td>
+            <td><span class="score-pill {{ 'good' if r.answer_quality >= 70 else 'warn' if r.answer_quality >= 50 else 'bad' }}">{{ "%.0f"|format(r.answer_quality) }}%</span></td>
+            <td><strong class="{{ 'text-good' if r.overall_score >= 70 else 'text-warn' if r.overall_score >= 50 else 'text-bad' }}">{{ "%.0f"|format(r.overall_score) }}%</strong></td>
+            <td class="action-cell">
+              <a href="{{ url_for('hr_candidate', report_id=r.report_id) }}" class="btn-table">Full Report</a>
+              <a href="{{ url_for('download_report', report_id=r.report_id) }}" class="btn-table dl">⬇ PDF</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="es-icon">📋</div>
+      <h3>No interviews submitted yet</h3>
+      <p>Candidates who complete interviews will appear here.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if reports %}
+  <script>
+    const labels = {{ reports | map(attribute='username') | list | tojson }};
+    const scores = {{ reports | map(attribute='overall_score') | list | tojson }};
+    new Chart(document.getElementById('hrChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Overall Score (%)',
+          data: scores,
+          backgroundColor: scores.map(v => v >= 70 ? 'rgba(16,185,129,0.7)' : v >= 50 ? 'rgba(245,158,11,0.7)' : 'rgba(239,68,68,0.7)'),
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { min:0, max:100, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'rgba(255,255,255,0.5)'} },
+          x: { grid:{display:false}, ticks:{color:'rgba(255,255,255,0.5)'} }
+        },
+        plugins: { legend:{display:false} },
+        color: 'rgba(255,255,255,0.7)'
+      }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>

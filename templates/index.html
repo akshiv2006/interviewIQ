@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InterviewIQ — AI Interview Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="home-page">
+
+  <!-- Animated background -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-brand">Interview<span>IQ</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="/interview" class="btn-nav">Start Free</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">🤖 AI-Powered Analysis</div>
+    <h1 class="hero-title">
+      Ace Your Next<br/>
+      <span class="gradient-text">Interview</span><br/>
+      With AI Feedback
+    </h1>
+    <p class="hero-sub">
+      Real-time analysis of your eye contact, speech clarity, facial confidence,
+      and answer quality. Get a full performance report in minutes.
+    </p>
+    <div class="hero-cta">
+      <a href="/interview" class="btn-primary">
+        <span>Start Mock Interview</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <div class="hero-note">No signup required · Takes ~10 minutes</div>
+    </div>
+
+    <!-- Floating score cards -->
+    <div class="floating-cards">
+      <div class="float-card card-1">
+        <div class="fc-label">Eye Contact</div>
+        <div class="fc-score">87%</div>
+        <div class="fc-bar"><div class="fc-fill" style="width:87%"></div></div>
+      </div>
+      <div class="float-card card-2">
+        <div class="fc-label">Speech Clarity</div>
+        <div class="fc-score">92%</div>
+        <div class="fc-bar"><div class="fc-fill" style="width:92%"></div></div>
+      </div>
+      <div class="float-card card-3">
+        <div class="fc-label">Confidence</div>
+        <div class="fc-score">79%</div>
+        <div class="fc-bar"><div class="fc-fill warn" style="width:79%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="section-label">What We Analyze</div>
+    <h2 class="section-title">5 Dimensions of Interview Performance</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feat-icon">👁️</div>
+        <h3>Eye Contact</h3>
+        <p>MediaPipe face mesh tracks your gaze and calculates eye contact percentage throughout the interview.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🎤</div>
+        <h3>Speech Clarity</h3>
+        <p>Web Speech API converts your voice to text, measuring pace, clarity, and fluency in real time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">💪</div>
+        <h3>Confidence</h3>
+        <p>Facial expression analysis + vocal confidence words detected to measure your projected confidence.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🧠</div>
+        <h3>Answer Quality</h3>
+        <p>NLP analysis checks sentiment, keyword relevance, and communication score for each response.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">📊</div>
+        <h3>Full Report</h3>
+        <p>Receive a detailed PDF-ready report with scores, charts, and personalised improvement tips.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-section" id="how">
+    <div class="section-label">Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><h4>Grant Access</h4><p>Allow camera and microphone access to begin.</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step"><div class="step-num">02</div><h4>Answer Questions</h4><p>Respond to 7 curated interview questions.</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step"><div class="step-num">03</div><h4>AI Analyzes</h4><p>Video, audio, and NLP engines process your responses.</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step"><div class="step-num">04</div><h4>Get Report</h4><p>Receive your score and actionable feedback.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-brand">Interview<span>IQ</span></div>
+    <p>Built with Flask · OpenCV · MediaPipe · Web Speech API</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
